@@ -93,6 +93,14 @@
   #define TXT_SET_FGCOLOR "MAIN COLOR"
   #define TXT_SET_BGCOLOR "BACKGROUND COLOR"
   #define TXT_THEME "Color Theme"
+  // RFID (ported from bruce_old)
+  #define TXT_RFID_WRITE "Wrote the UID."
+  #define TXT_RFID_FAIL "Writing FAILED."
+  #define TXT_RFID_NOTMIFARE "ITS NOT MIFARE CLASSIC."
+  #define TXT_RFID_PRESSBTN_WRITE "Press 'ENTER' to write after reading."
+  #define TXT_RFID_PRESSBTN_READ "Press 'ENTER' to read a new card."
+  #define TXT_RFID_READY_WRITE "Ready to write."
+  #define TXT_RFID_READY_READ "Ready to read."
 #endif
 
 #if defined(LANGUAGE_IT_IT)
@@ -190,6 +198,13 @@
   #define TXT_SET_FGCOLOR "COLORE TESTO"
   #define TXT_SET_BGCOLOR "COLORE SFONDO"
   #define TXT_THEME "Tema Colori"
+  #define TXT_RFID_WRITE "Ha scritto l'UID."
+  #define TXT_RFID_FAIL "Scrittura FALLITA."
+  #define TXT_RFID_NOTMIFARE "NON E' MIFARE CLASSIC."
+  #define TXT_RFID_PRESSBTN_WRITE "Premi 'ENTER' per scrivere dopo la lettura."
+  #define TXT_RFID_PRESSBTN_READ "Premi 'ENTER' per leggere una nuova scheda."
+  #define TXT_RFID_READY_WRITE "Pronto per scrivere."
+  #define TXT_RFID_READY_READ "Pronto per leggere."
 #endif
 
 #if defined(LANGUAGE_PT_BR)
@@ -287,6 +302,13 @@
   #define TXT_SET_FGCOLOR "COR PRINCIPAL"
   #define TXT_SET_BGCOLOR "COR DE FUNDO"
   #define TXT_THEME "Tema De Cores"
+  #define TXT_RFID_WRITE "Escreveu UID."
+  #define TXT_RFID_FAIL "Escrita FALHOU."
+  #define TXT_RFID_NOTMIFARE "NAO EH MIFARE CLASSIC."
+  #define TXT_RFID_PRESSBTN_WRITE "Pressione 'ENTER' para escrever depois de ler."
+  #define TXT_RFID_PRESSBTN_READ "Pressione 'ENTER' para ler um novo cartao."
+  #define TXT_RFID_READY_WRITE "Pronto para escrever."
+  #define TXT_RFID_READY_READ "Pronto para ler."
 #endif
 
 #if defined(LANGUAGE_FR_FR)
@@ -384,4 +406,11 @@
   #define TXT_SET_FGCOLOR "COULEUR PRINCIPALE"
   #define TXT_SET_BGCOLOR "COULEUR SECONDAIRE"
   #define TXT_THEME "Theme"
+  #define TXT_RFID_WRITE "UID ecrit."
+  #define TXT_RFID_FAIL "Ecriture ECHOUEE."
+  #define TXT_RFID_NOTMIFARE "PAS UN MIFARE CLASSIC."
+  #define TXT_RFID_PRESSBTN_WRITE "Appuyez sur 'ENTER' pour ecrire apres la lecture."
+  #define TXT_RFID_PRESSBTN_READ "Appuyez sur 'ENTER' pour lire une nouvelle carte."
+  #define TXT_RFID_READY_WRITE "Pret a ecrire."
+  #define TXT_RFID_READY_READ "Pret a lire."
 #endif

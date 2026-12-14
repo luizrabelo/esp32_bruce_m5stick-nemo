@@ -251,6 +251,16 @@ uint16_t FGCOLOR=0xFFF1; // placeholder
 // 31 - BLE Hunter Alert Packets Setting
 // 32 - Deauth Hunter Alert Packets Setting
 // 33 - PineAP Hunter Alert SSIDs Setting
+// 34 - NFC / RFID reader-writer (MFRC522 I2C, bruce_old port)
+// 35 - PCAP Sniffer (SDCARD only, bruce_old port)
+// 36 - ARP Scan (bruce_old port)
+// 37 - DPWO default-password audit (bruce_old port)
+// 38 - OpenHaystack advertiser (SDCARD only, bruce_old port)
+// 39 - SSH Client (CARDPUTER only, bruce_old port)
+// 40 - Telnet Client (CARDPUTER only, bruce_old port)
+// 41 - WireGuard tunnel (CARDPUTER only, bruce_old port)
+// 42 - BadUSB Ducky runner (CARDPUTER only, bruce_old port)
+// 43 - USB Keyboard (CARDPUTER only, bruce_old port)
 // 97 - Mount/UnMount SD Card on M5Stick devices, if SDCARD is declared
 
 const String contributors[] PROGMEM = {
@@ -328,6 +338,20 @@ int dh_pkts = 0;
 #if defined(CARDPUTER)
 #include "badusb_hunter.h"                                                          //BADUSB HUNTER
 #endif
+
+// --- Ported from pr3y/bruce_old (see PORTING_NOTES.md) ---
+// clients.h first: arp_scan.h/wg.h reuse its bruce_wait_input() on CARDPUTER
+#include "clients.h"                                                              //SSH/TELNET CLIENTS (CARDPUTER)
+#include "arp_scan.h"                                                             //ARP SCAN
+#include "dpwo.h"                                                                 //DPWO
+#include "openhaystack.h"                                                         //OPENHAYSTACK
+#if defined(SDCARD)
+#include "PCAP.h"                                                                 //PCAP WRITER
+#include "sniffer.h"                                                              //PCAP SNIFFER
+#endif
+#include "rfid_bruce.h"                                                           //NFC/RFID (MFRC522_I2C)
+#include "usbduck.h"                                                              //BADUSB DUCKY + USB KEYBOARD (CARDPUTER)
+#include "wg.h"                                                                   //WIREGUARD (CARDPUTER)
 struct MENU {
   char name[19];
   int command;
@@ -568,6 +592,11 @@ MENU mmenu[] = {
   { "BadUSB Hunter", 27},
 #endif
   { "QR Codes", 18},
+  { "NFC / RFID", 34},
+#if defined(CARDPUTER)
+  { "BadUSB Ducky", 42},
+  { "USB Keyboard", 43},
+#endif
   { TXT_SETTINGS, 2},
 };
 int mmenu_size = sizeof(mmenu) / sizeof(MENU);
@@ -1472,6 +1501,9 @@ MENU btmenu[] = {
   { TXT_SA_CRASH, 2},
   { "BT Maelstrom", 3},
   { "BLE Hunter", 25},
+#if defined(SDCARD)
+  { "OpenHaystack", 38},
+#endif
 };
 int btmenu_size = sizeof(btmenu) / sizeof (MENU);
 
@@ -1553,6 +1585,11 @@ void btmenu_loop() {
         rstOverride = false;
         isSwitching = true;
         current_proc = 25; // BLE Hunter
+        break;
+      case 38:
+        rstOverride = false;
+        isSwitching = true;
+        current_proc = 38; // OpenHaystack (bruce_old port)
         break;
     }
   }
@@ -2030,6 +2067,16 @@ MENU wsmenu[] = {
   { "NEMO Portal", 4},
   { "Deauth Hunter", 24},
   { TXT_PINEAP_HUNTER, 26},
+#if defined(SDCARD)
+  { "Sniffer PCAP", 35},
+#endif
+  { "ARP Scan", 36},
+  { "DPWO", 37},
+#if defined(CARDPUTER)
+  { "SSH Client", 39},
+  { "Telnet", 40},
+  { "WireGuard", 41},
+#endif
 };
 int wsmenu_size = sizeof(wsmenu) / sizeof (MENU);
 
@@ -2078,6 +2125,24 @@ void wsmenu_loop() {
         break;
       case 26:
         current_proc = 26;
+        break;
+      case 35:
+        current_proc = 35;
+        break;
+      case 36:
+        current_proc = 36;
+        break;
+      case 37:
+        current_proc = 37;
+        break;
+      case 39:
+        current_proc = 39;
+        break;
+      case 40:
+        current_proc = 40;
+        break;
+      case 41:
+        current_proc = 41;
         break;
     }
   }
@@ -2496,6 +2561,22 @@ ProcessHandler processes[] = {
   {31, bh_alert_pkts_setup, bh_alert_pkts_loop, "BH Alert Pkts Setting"},
   {32, dh_alert_pkts_setup, dh_alert_pkts_loop, "DH Alert Pkts Setting"},
   {33, ph_alert_ssids_setup, ph_alert_ssids_loop, TXT_PH_ALERT_SSIDS},
+  {34, rfid_setup, rfid_loop, "NFC / RFID"},
+#if defined(SDCARD)
+  {35, sniffer_setup, sniffer_loop, "PCAP Sniffer"},
+#endif
+  {36, arp_scan_setup, arp_scan_loop, "ARP Scan"},
+  {37, dpwo_setup, dpwo_loop, "DPWO"},
+#if defined(SDCARD)
+  {38, openhaystack_setup, openhaystack_loop, "OpenHaystack"},
+#endif
+#if defined(CARDPUTER)
+  {39, ssh_setup, ssh_loop, "SSH Client"},
+  {40, telnet_setup, telnet_loop, "Telnet Client"},
+  {41, wg_setup, wg_loop, "WireGuard"},
+  {42, duck_setup, duck_loop, "BadUSB Ducky"},
+  {43, usbkbd_setup, usbkbd_loop, "USB Keyboard"},
+#endif
 #if defined(SDCARD) && !defined(CARDPUTER)
   {97, nullptr, ToggleSDCard, "SD Card"},
 #endif

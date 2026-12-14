@@ -47,11 +47,12 @@ static uint8_t hay_adv_data[31] = {
     0x4c, 0x00, /* Company ID (Apple) */
     0x12, 0x19, /* Offline Finding type and length */
     0x00, /* State */
+    // 22 bytes of public key follow at offset 7 (see hay_set_payload_from_key)
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, /* First two bits */
-    0x00, /* Hint (0x00) */
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, /* First two bits (offset 29) */
+    0x00, /* Hint (offset 30) */
 };
 
 static esp_ble_adv_params_t hay_ble_adv_params = {
@@ -62,7 +63,7 @@ static esp_ble_adv_params_t hay_ble_adv_params = {
     .adv_type = ADV_TYPE_NONCONN_IND,
     .own_addr_type = BLE_ADDR_TYPE_RANDOM,
     .channel_map = ADV_CHNL_ALL,
-    .adv_filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_ANY,
+    .adv_filter_policy = ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY, // IDF 5 name (was ADV_FILTER_ALLOW_SCAN_ANY_ANY)
 };
 
 static void hay_gap_cb(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param_t *param) {

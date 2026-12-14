@@ -18,7 +18,7 @@ it remains identical to `pr3y/bruce_old`.
 | `openhaystack.h` | Ported (proc 38, Bluetooth menu, SDCARD boards) |
 | `PCAP.h` + `sniffer.h` | Ported & modernized for ESP-IDF 5 (proc 35, WiFi menu, SDCARD boards) |
 | `usb.h` | Ported as `usbduck.h` (procs 42 BadUSB Ducky / 43 USB Keyboard, main menu, CARDPUTER only) |
-| `wg.h` | Ported (proc 41, WiFi menu, CARDPUTER only) |
+| `wg.h` | Ported but **disabled** (proc 41, reserved): WireGuard-ESP32 0.1.5 does not build on ESP-IDF 5 (`tcpip_adapter.h` removed). Code kept behind `BRUCEx_ENABLE_WIREGUARD`; re-enable after porting/forking the lib to esp_netif |
 | `bruce.ino` | Not copied (replaced by `m5stick-nemo.ino` as the sketch). Its glue code was re-implemented per module: proc table entries, menu entries, the RFID section (in `rfid_bruce.h`) and the SSID/password prompt flow for ARP/WireGuard (`bruce_wait_input()` in `clients.h`) |
 | `BRUCEMatrix.h`, `media/pic*.png`, `media/nfc.gif` | Not ported: boot-screen bitmap assets. n0xa has the equivalent `NEMOMatrix` boot image |
 | `templates/facebook.html`, `templates/google.html` | Not ported: n0xa's `portal.h` (kept, see below) embeds its own credential pages |
@@ -42,7 +42,7 @@ translated) that the RFID proc needs.
 | 38 | OpenHaystack | Bluetooth | SDCARD |
 | 39 | SSH Client | WiFi | CARDPUTER |
 | 40 | Telnet | WiFi | CARDPUTER |
-| 41 | WireGuard | WiFi | CARDPUTER |
+| 41 | WireGuard | WiFi | CARDPUTER — **disabled** (see above) |
 | 42 | BadUSB Ducky | Main | CARDPUTER |
 | 43 | USB Keyboard | Main | CARDPUTER |
 
@@ -54,9 +54,14 @@ forever or never released their hardware.
 ## Dependencies added
 
 Cardputer matrix in `.github/workflows/compile.yml` only:
-`LibSSH-ESP32` (SSH client), `WireGuard-ESP32` (WireGuard).
+`LibSSH-ESP32` (SSH client). (`WireGuard-ESP32` was tried and
+removed: it does not build on ESP-IDF 5, see wg.h.)
 Everything else uses libraries already in the n0xa build
-(core ESP32 USBHIDKeyboard, lwIP sockets, std::regex for DPWO).
+(core ESP32 USBHIDKeyboard, lwIP sockets). DPWO drops the
+original's std::regex for substring checks: libstdc++ regex
+overflowed the classic-ESP32 IRAM segment on StickCPlus2
+(link error, 852 bytes over) and the patterns were only
+"SSID contains NET_/CLARO_" anyway.
 
 ## Known limitations / needs hardware testing
 
@@ -70,7 +75,8 @@ Everything else uses libraries already in the n0xa build
   prompts for SSID/password.
 - **OpenHaystack**: raw GAP advertising; address/payload rotate
   every 4 s. Needs `/pub.key` (28 bytes) on SD.
-- **WireGuard**: leaving the proc abandons the tunnel object
+- **WireGuard**: disabled (see disposition table). When
+  re-enabled: leaving the proc abandons the tunnel object
   (no `end()` call — not guaranteed across WireGuard-ESP32
   versions); WiFi is disconnected.
 - **SSH/Telnet**: Cardputer keyboard input only; sessions block
@@ -81,6 +87,22 @@ Everything else uses libraries already in the n0xa build
 
 ## Compile status
 
-See the GitHub Actions runs for this branch
-(`Compile NEMO Firmware`, workflow_dispatch). Boards:
-M5Cardputer, M5StickS3, M5StickCPlus2 x en-us/pt-br.
+Verified locally with Docker (ubuntu + arduino-cli +
+`m5stack:esp32@3.2.5`, replicating `.github/workflows/compile.yml`
+flags/libraries; GitHub `workflow_dispatch` cannot target this
+branch because the workflow file is not on the fork's default
+branch — it will run normally on PRs/pushes once merged):
+
+| Board | Locale | Result | Flash | Globals |
+|---|---|---|---|---|
+| M5Cardputer | en-us | OK | 2,292,274 (72%) | 113,332 (34%) |
+| M5Cardputer | pt-br | OK | 2,292,306 (72%) | 113,332 (34%) |
+| M5StickCPlus2 | pt-br | OK | 2,161,418 (68%) | 75,880 (23%) |
+| M5StickS3 | en-us | OK | 2,014,326 (64%) | 83,080 (25%) |
+
+Fixes that were needed for core 3.2.5: forward declarations of
+`check_next_press/check_select_press` for the ported headers;
+OpenHaystack array size (31) and IDF 5 BLE filter name
+(`ADV_FILTER_ALLOW_SCAN_ANY_CON_ANY`); DPWO without std::regex
+(IRAM overflow on StickCPlus2 — see Dependencies); WireGuard
+disabled (see disposition table).

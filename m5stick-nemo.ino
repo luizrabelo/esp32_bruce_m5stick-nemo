@@ -258,7 +258,8 @@ uint16_t FGCOLOR=0xFFF1; // placeholder
 // 38 - OpenHaystack advertiser (SDCARD only, bruce_old port)
 // 39 - SSH Client (CARDPUTER only, bruce_old port)
 // 40 - Telnet Client (CARDPUTER only, bruce_old port)
-// 41 - WireGuard tunnel (CARDPUTER only, bruce_old port)
+// 41 - WireGuard tunnel (CARDPUTER only, bruce_old port) - DISABLED:
+//      WireGuard-ESP32 lib does not build on ESP-IDF 5 (see wg.h)
 // 42 - BadUSB Ducky runner (CARDPUTER only, bruce_old port)
 // 43 - USB Keyboard (CARDPUTER only, bruce_old port)
 // 97 - Mount/UnMount SD Card on M5Stick devices, if SDCARD is declared
@@ -340,6 +341,10 @@ int dh_pkts = 0;
 #endif
 
 // --- Ported from pr3y/bruce_old (see PORTING_NOTES.md) ---
+// The ported headers call the menu helpers defined further down in
+// this file; n0xa's own headers avoid that, so declare them here.
+bool check_next_press();
+bool check_select_press();
 // clients.h first: arp_scan.h/wg.h reuse its bruce_wait_input() on CARDPUTER
 #include "clients.h"                                                              //SSH/TELNET CLIENTS (CARDPUTER)
 #include "arp_scan.h"                                                             //ARP SCAN
@@ -2075,7 +2080,7 @@ MENU wsmenu[] = {
 #if defined(CARDPUTER)
   { "SSH Client", 39},
   { "Telnet", 40},
-  { "WireGuard", 41},
+  // WireGuard (41) disabled: WireGuard-ESP32 does not build on ESP-IDF 5, see wg.h
 #endif
 };
 int wsmenu_size = sizeof(wsmenu) / sizeof (MENU);
@@ -2140,9 +2145,6 @@ void wsmenu_loop() {
         break;
       case 40:
         current_proc = 40;
-        break;
-      case 41:
-        current_proc = 41;
         break;
     }
   }
@@ -2573,7 +2575,7 @@ ProcessHandler processes[] = {
 #if defined(CARDPUTER)
   {39, ssh_setup, ssh_loop, "SSH Client"},
   {40, telnet_setup, telnet_loop, "Telnet Client"},
-  {41, wg_setup, wg_loop, "WireGuard"},
+  // {41, wg_setup, wg_loop, "WireGuard"}, // disabled: WireGuard-ESP32 vs ESP-IDF 5, see wg.h
   {42, duck_setup, duck_loop, "BadUSB Ducky"},
   {43, usbkbd_setup, usbkbd_loop, "USB Keyboard"},
 #endif

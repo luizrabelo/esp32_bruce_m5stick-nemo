@@ -20,10 +20,20 @@
  * Whole module is #if defined(CARDPUTER): it needs the keyboard for
  * WiFi credentials and the SD slot for wg.conf, same constraints as
  * the original Cardputer-only bruce build.
+ *
+ * DISABLED by default (BRUCEx_ENABLE_WIREGUARD undefined): the
+ * WireGuard-ESP32 Arduino library (0.1.5, the newest available)
+ * does not compile on Arduino-ESP32 3.x / ESP-IDF 5 - its
+ * wireguardif.c includes tcpip_adapter.h, removed in IDF 5
+ * (verified locally with core 3.2.5: "fatal error:
+ * tcpip_adapter.h: No such file or directory"). bruce_old built
+ * against core 2.x, where it still worked. To re-enable: port or
+ * fork the library to esp_netif, add it back to the Cardputer CI
+ * libraries, and define BRUCEx_ENABLE_WIREGUARD (see ino wiring).
  */
 #pragma once
 
-#if defined(CARDPUTER)
+#if defined(CARDPUTER) && defined(BRUCEx_ENABLE_WIREGUARD)
 
 #include <WireGuard-ESP32.h>
 

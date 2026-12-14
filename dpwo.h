@@ -12,13 +12,18 @@
  *
  * Known original quirks kept intentionally (documented, not hidden):
  *  - connection attempt uses a fixed delay(2000) then a single status
- *    check that bails out via return inside the while condition;
- *  - std::regex is heavy on ESP32 (flash) - same trade-off as bruce.
+ *    check that bails out via return inside the while condition.
+ *
+ * Deviation from the original (behaviour-identical): the original
+ * used std::regex_search with "NET_.*"/"CLARO_.*" - i.e. "SSID
+ * contains NET_/CLARO_". libstdc++ regex is huge on ESP32 and was
+ * enough to overflow the classic-ESP32 IRAM segment on
+ * StickCPlus2 at link time, so this port uses String.indexOf()
+ * substring checks with the same semantics and drops <regex>.
  */
 #pragma once
 
 #include <WiFi.h>
-#include <regex>
 
 #define DPWO_SD_CREDS_PATH "/dpwoCreds.txt"
 
@@ -101,21 +106,21 @@ void dpwo_loop() {
   if (dpwo_ap_scanned == 0) {
     DISP.println("no networks found");
   } else {
-    //TODO: Add different functions to match Copel and Vivo regex on SSID also
-    std::regex net_regex("NET_.*");
-    std::regex claro_regex("CLARO_.*");
-
+    // Original: std::regex_search(ssid, "NET_.*") / ("CLARO_.*"),
+    // i.e. substring containment - replicated with indexOf().
+    //TODO: Add different functions to match Copel and Vivo SSIDs also
     for (int i = 0; i < dpwo_ap_scanned; ++i) {
-      if (std::regex_search(WiFi.SSID(i).c_str(), net_regex)) {
+      String ssid = WiFi.SSID(i);
+      if (ssid.indexOf("NET_") >= 0) {
         dpwo_try_ap(i, true);
         Serial.println("NET SSID");
-      } else if (std::regex_search(WiFi.SSID(i).c_str(), claro_regex)) {
+      } else if (ssid.indexOf("CLARO_") >= 0) {
         dpwo_try_ap(i, false);
-        Serial.println(WiFi.SSID(i));
+        Serial.println(ssid);
         Serial.println("CLARO SSID");
       } else {
         Serial.println("not vuln");
-        Serial.println(WiFi.SSID(i));
+        Serial.println(ssid);
       }
     }
   }
